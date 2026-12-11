@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz Game</title>
+    <style>
+      /* Basic Reset */
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: #f5efe6;
+        padding: 1rem;
+        font-family: sans-serif;
+
+        /* Create a counter called "score" that starts at 0 */
+        counter-reset: score;
+      }
+
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      /* HEADER */
+      header {
+        background-color: white;
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        text-align: center;
+        margin-bottom: 1rem;
+      }
+
+      header h1 {
+        color: #e86a33;
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
+
+      header p {
+        color: #666;
+        font-size: 1.1rem;
+      }
+
+      /* QUESTION CARDS */
+      .card {
+        background-color: white;
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .card h2 {
+        color: #333;
+        font-size: 1.3rem;
+        line-height: 1.4;
+        margin-bottom: 1rem;
+      }
+
+      /* ANSWER OPTIONS */
+      .options {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      /* The radio circles are invisible; the labels act as the buttons.
+         (Not display: none, so they still work with the keyboard and the counter.) */
+      .options input {
+        position: absolute;
+        opacity: 0;
+      }
+
+      .options label {
+        background-color: #f8f0e5;
+        color: #333;
+        border: 2px solid #eadbc8;
+        border-radius: 10px;
+        padding: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .options label:hover {
+        background-color: #eadbc8;
+        border-color: #dac0ae;
+      }
+
+      /* Keyboard users see an outline on the focused option */
+      /*.options input:focus-visible + label {
+        outline: 2px solid #e86a33;
+        outline-offset: 2px; 
+      } */
+
+      /* "+" means: the label that comes right after the checked input */
+      .options input.right:checked + label {
+        background-color: #e6fff0;
+        border-color: #a3f0c4;
+        color: #28a745;
+      }
+
+      .options input.wrong:checked + label {
+        background-color: #fff0f0;
+        border-color: #ffbdbd;
+        color: #dc3545;
+      }
+
+      /* FEEDBACK MESSAGES: hidden until an answer is picked */
+      .msg {
+        display: none;
+        font-weight: 600;
+      }
+
+      .good {
+        color: #28a745;
+      }
+
+      .bad {
+        color: #dc3545;
+      }
+
+      /* "~" means: any later sibling. The message comes after the inputs, so it can react to them. */
+      .options input.right:checked ~ .good {
+        display: block;
+      }
+
+      .options input.wrong:checked ~ .bad {
+        display: block;
+      }
+
+      /* SCORE: every checked correct answer adds 1 to the counter */
+      .options input.right:checked {
+        counter-increment: score;
+      }
+
+      .score::after {
+        content: counter(score);
+      }
+
+      /* SCORE BAR */
+      .scorebar {
+        position: sticky;
+        bottom: 0.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: #e86a33;
+        color: white;
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        padding: 1rem 1.5rem;
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+
+      .scorebar button {
+        background-color: white;
+        color: #e86a33;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+      }
+
+      .scorebar button:hover {
+        background-color: #f8f0e5;
+      }
+
+      /* RESPONSIVE DESIGN */
+      @media (max-width: 500px) {
+        header {
+          padding: 1.5rem 1rem;
+        }
+
+        header h1 {
+          font-size: 2rem;
+        }
+
+        .card h2 {
+          font-size: 1.2rem;
+        }
+
+        .options label {
+          padding: 12px;
+        }
+
+        .scorebar {
+          font-size: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- The form lets the Reset button clear every answer, with no JavaScript -->
+    <form class="container">
+      <header>
+        <h1>Quiz Time!</h1>
+        <p>Pick an answer for each question. You get instant feedback and a live score.</p>
+      </header>
+
+      <!-- QUESTION 1 -->
+      <section class="card">
+        <h2>1. What is the capital of France?</h2>
+        <div class="options">
+          <input class="wrong" type="radio" name="q1" id="q1a" />
+          <label for="q1a">London</label>
+
+          <input class="wrong" type="radio" name="q1" id="q1b" />
+          <label for="q1b">Berlin</label>
+
+          <input class="right" type="radio" name="q1" id="q1c" />
+          <label for="q1c">Paris</label>
+
+          <input class="wrong" type="radio" name="q1" id="q1d" />
+          <label for="q1d">Madrid</label>
+
+          <p class="msg good">Correct!</p>
+          <p class="msg bad">Wrong. The answer is Paris.</p>
+        </div>
+      </section>
+
+      <!-- QUESTION 2 -->
+      <section class="card">
+        <h2>2. Which planet is known as the Red Planet?</h2>
+        <div class="options">
+          <input class="wrong" type="radio" name="q2" id="q2a" />
+          <label for="q2a">Venus</label>
+
+          <input class="right" type="radio" name="q2" id="q2b" />
+          <label for="q2b">Mars</label>
+
+          <input class="wrong" type="radio" name="q2" id="q2c" />
+          <label for="q2c">Jupiter</label>
+
+          <input class="wrong" type="radio" name="q2" id="q2d" />
+          <label for="q2d">Saturn</label>
+
+          <p class="msg good">Correct!</p>
+          <p class="msg bad">Wrong. The answer is Mars.</p>
+        </div>
+      </section>
+
+      <!-- QUESTION 3 -->
+      <section class="card">
+        <h2>3. What is the largest ocean on Earth?</h2>
+        <div class="options">
+          <input class="wrong" type="radio" name="q3" id="q3a" />
+          <label for="q3a">Atlantic Ocean</label>
+
+          <input class="wrong" type="radio" name="q3" id="q3b" />
+          <label for="q3b">Indian Ocean</label>
+
+          <input class="wrong" type="radio" name="q3" id="q3c" />
+          <label for="q3c">Arctic Ocean</label>
+
+          <input class="right" type="radio" name="q3" id="q3d" />
+          <label for="q3d">Pacific Ocean</label>
+
+          <p class="msg good">Correct!</p>
+          <p class="msg bad">Wrong. The answer is Pacific Ocean.</p>
+        </div>
+      </section>
+
+      <!-- QUESTION 4 -->
+      <section class="card">
+        <h2>4. Which of these is NOT a programming language?</h2>
+        <div class="options">
+          <input class="wrong" type="radio" name="q4" id="q4a" />
+          <label for="q4a">Java</label>
+
+          <input class="wrong" type="radio" name="q4" id="q4b" />
+          <label for="q4b">Python</label>
+
+          <input class="right" type="radio" name="q4" id="q4c" />
+          <label for="q4c">Banana</label>
+
+          <input class="wrong" type="radio" name="q4" id="q4d" />
+          <label for="q4d">JavaScript</label>
+
+          <p class="msg good">Correct!</p>
+          <p class="msg bad">Wrong. The answer is Banana.</p>
+        </div>
+      </section>
+
+      <!-- QUESTION 5 -->
+      <section class="card">
+        <h2>5. What is the chemical symbol for gold?</h2>
+        <div class="options">
+          <input class="wrong" type="radio" name="q5" id="q5a" />
+          <label for="q5a">Go</label>
+
+          <input class="wrong" type="radio" name="q5" id="q5b" />
+          <label for="q5b">Gd</label>
+
+          <input class="right" type="radio" name="q5" id="q5c" />
+          <label for="q5c">Au</label>
+
+          <input class="wrong" type="radio" name="q5" id="q5d" />
+          <label for="q5d">Ag</label>
+
+          <p class="msg good">Correct!</p>
+          <p class="msg bad">Wrong. The answer is Au.</p>
+        </div>
+      </section>
+
+      <!-- SCORE BAR: stays at the bottom of the screen while you scroll.
+           It must come AFTER all the questions so the CSS counter has counted them. -->
+      <footer class="scorebar">
+        <p>Score: <span class="score"></span> / 5</p>
+        <button type="reset">Restart Quiz</button>
+      </footer>
+    </form>
+  </body>
+</html>
